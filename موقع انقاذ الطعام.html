@@ -1,0 +1,823 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بقايا طيبة - الجزائر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #1A936F;
+            --light: #F7F7F7;
+            --dark: #2D3142;
+            --algeria-green: #006233;
+            --algeria-red: #D21034;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .algeria-accent {
+            background: linear-gradient(90deg, var(--algeria-green) 50%, var(--algeria-red) 50%);
+            height: 4px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            z-index: 3000;
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 4px;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--algeria-green) 0%, var(--algeria-red) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .location-badge {
+            background: var(--algeria-green);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-right: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--algeria-green) 0%, #008f45 100%);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .btn-primary:hover { transform: translateY(-2px); }
+
+        .hero {
+            margin-top: 84px;
+            padding: 4rem 5%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 span { color: var(--algeria-green); }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 2.5rem; font-weight: 800; color: var(--algeria-green); }
+        .stat-label { color: #666; }
+
+        .food-section { padding: 4rem 5%; background: white; }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .loading-msg {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .food-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .food-card:hover { transform: translateY(-10px); }
+
+        .food-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .discount-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--algeria-red);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .food-content { padding: 1.5rem; position: relative; }
+        
+        .restaurant-name {
+            color: var(--algeria-green);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .food-title { font-size: 1.3rem; margin-bottom: 0.5rem; }
+
+        .food-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+        }
+
+        .price-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .current-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .watch-ads-btn {
+            width: 100%;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--algeria-green) 0%, #008f45 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Admin Panel */
+        .admin-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--algeria-red);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 2000;
+            transition: transform 0.3s;
+        }
+
+        .admin-btn:hover { transform: scale(1.1); }
+
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            z-index: 2500;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .admin-panel h2 {
+            color: var(--algeria-green);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .admin-panel input, .admin-panel select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .admin-panel button {
+            width: 100%;
+            padding: 15px;
+            background: var(--algeria-green);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .close-admin {
+            background: #666 !important;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2400;
+        }
+
+        /* Ad Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .ad-modal {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .ad-header {
+            background: var(--dark);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ad-content {
+            padding: 3rem;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ad-placeholder {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--algeria-green), var(--algeria-red));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--algeria-green), var(--algeria-red));
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .claim-btn {
+            width: 100%;
+            padding: 1.5rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+        }
+
+        .claim-btn.show { display: block; }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 100px;
+            right: -400px;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 3000;
+            transition: right 0.5s ease;
+            border-right: 5px solid var(--algeria-green);
+        }
+
+        .success-message.show { right: 2rem; }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 5%;
+            text-align: center;
+        }
+
+        .share-section {
+            background: var(--algeria-green);
+            color: white;
+            padding: 2rem;
+            margin: 2rem 5%;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .share-btn {
+            background: white;
+            color: var(--algeria-green);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .stats { flex-direction: column; gap: 1rem; }
+            .hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="algeria-accent"></div>
+
+    <nav>
+        <div class="nav-container">
+            <div style="display: flex; align-items: center;">
+                <div class="logo">🇩🇿 بقايا طيبة</div>
+                <span class="location-badge">الجزائر</span>
+            </div>
+            <button class="btn-primary" onclick="scrollToFood()">استكشف الوجبات</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-container">
+            <h1>أنقذ الطعام <span>واحصل عليه مجاناً</span></h1>
+            <p>منصة جزائرية لإنقاذ الوجبات المتبقية من المطاعم</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="savedMeals">0</span>
+                    <span class="stat-label">وجبة أنقذناها</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="partnerRest">0</span>
+                    <span class="stat-label">مطعم شريك</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="savedMoney">0</span>
+                    <span class="stat-label">دينار وفرناها</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="share-section">
+        <h3>🔗 شارك الموقع مع أصدقائك</h3>
+        <p>ساعدنا في إنقاذ المزيد من الطعام في الجزائر</p>
+        <button class="share-btn" onclick="copyLink()">📋 نسخ الرابط</button>
+        <button class="share-btn" onclick="shareWhatsApp()">📱 واتساب</button>
+        <button class="share-btn" onclick="shareFacebook()">📘 فيسبوك</button>
+    </div>
+
+    <section class="food-section" id="foodSection">
+        <h2 class="section-title">الوجبات المتاحة الآن</h2>
+        <div id="loadingMsg" class="loading-msg">جاري تحميل الوجبات...</div>
+        <div class="food-grid" id="foodGrid"></div>
+    </section>
+
+    <!-- Admin Button -->
+    <button class="admin-btn" onclick="toggleAdmin()" title="لوحة الإدارة">⚙️</button>
+
+    <!-- Admin Panel -->
+    <div class="overlay" onclick="toggleAdmin()"></div>
+    <div class="admin-panel" id="adminPanel">
+        <h2>⚙️ لوحة الإدارة</h2>
+        
+        <h3 style="color: var(--algeria-green); margin-bottom: 10px;">➕ إضافة مطعم</h3>
+        <input type="text" id="restName" placeholder="اسم المطعم والمدينة">
+        <input type="text" id="foodName" placeholder="اسم الوجبة">
+        <input type="number" id="foodPrice" placeholder="السعر بالدينار">
+        <input type="text" id="foodImage" placeholder="رابط الصورة (اختياري)">
+        <select id="foodTime">
+            <option>15 دقيقة</option>
+            <option>30 دقيقة</option>
+            <option>45 دقيقة</option>
+            <option>1 ساعة</option>
+        </select>
+        <button onclick="addRestaurant()">إضافة الوجبة</button>
+
+        <h3 style="color: var(--algeria-red); margin: 20px 0 10px;">📺 إضافة إعلان</h3>
+        <input type="text" id="adText" placeholder="نص الإعلان">
+        <button onclick="addAd()" style="background: var(--algeria-red);">إضافة إعلان</button>
+
+        <button class="close-admin" onclick="toggleAdmin()">إغلاق</button>
+    </div>
+
+    <!-- Ad Modal -->
+    <div class="modal-overlay" id="adModal">
+        <div class="ad-modal">
+            <div class="ad-header">
+                <h3>شاهد الإعلان للحصول على الوجبة</h3>
+                <div>⏱️ <span id="timer">30</span> ثانية</div>
+            </div>
+            <div class="ad-content">
+                <div class="ad-placeholder" id="adContent">📺</div>
+                <h2 id="adTitle">إعلان</h2>
+                <p>شاهد الإعلان حتى النهاية</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            <button class="claim-btn" id="claimBtn" onclick="claimFood()">
+                🎉 احصل على الوجبة الآن (كود: DZ-<span id="codeNum">0000</span>)
+            </button>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMsg">
+        <div style="font-size: 2rem;">✅</div>
+        <div>
+            <h3>تم الحجز بنجاح!</h3>
+            <p>اذهب إلى المطعم واعطهم الكود</p>
+        </div>
+    </div>
+
+    <footer>
+        <h3>🇩🇿 بقايا طيبة - الجزائر</h3>
+        <p>معاً ضد هدر الطعام</p>
+        <p style="margin-top: 1rem; color: #666;">© 2024 - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // الإعدادات - عدل هذه القيم
+        // ==========================================
+        
+        // ضع هنا مفتاح Google Sheets API
+        const API_KEY = 'AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'; 
+        
+        // ضع هنا ID الجدول
+        const SHEET_ID = '1BxiMVs0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
+        
+        // ==========================================
+
+        let foodItems = [];
+        let adsList = [
+            "جيزي - دائماً أقرب إليك",
+            "موبيليس - شريك النجاح",
+            "أوريدو - حياتك رقمية",
+            "بنك الخليج - مصرفك الذكي"
+        ];
+
+        // تحميل البيانات من Google Sheets
+        async function loadFromSheets() {
+            try {
+                const response = await fetch(
+                    `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Restaurants?key=${API_KEY}`
+                );
+                const data = await response.json();
+                
+                if (data.values) {
+                    const rows = data.values.slice(1); // Skip header
+                    foodItems = rows.map((row, index) => ({
+                        id: row[0] || index + 1,
+                        restaurant: row[1] || 'مطعم',
+                        name: row[2] || 'وجبة',
+                        image: row[3] || 'https://via.placeholder.com/400x300?text=No+Image',
+                        originalPrice: parseInt(row[4]) || 0,
+                        time: row[5] || '30 دقيقة',
+                        distance: row[6] || '1 كم',
+                        currentPrice: 0,
+                        discount: '100%'
+                    }));
+                    
+                    updateStats();
+                    renderFood();
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('loadingMsg').textContent = 
+                    '⚠️ خطأ في تحميل البيانات. تأكد من إعدادات Google Sheets.';
+                
+                // Load default data if Sheets fails
+                loadDefaultData();
+            }
+        }
+
+        // بيانات افتراضية
+        function loadDefaultData() {
+            foodItems = [
+                {
+                    id: 1,
+                    restaurant: "مطعم القصبة - الجزائر العاصمة",
+                    name: "كسكسي بالدجاج",
+                    image: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=400",
+                    originalPrice: 800,
+                    currentPrice: 0,
+                    time: "30 دقيقة",
+                    distance: "1.2 كم",
+                    discount: "100%"
+                },
+                {
+                    id: 2,
+                    restaurant: "بيتزا مارسيليا - وهران",
+                    name: "بيتزا خضار",
+                    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400",
+                    originalPrice: 600,
+                    currentPrice: 0,
+                    time: "45 دقيقة",
+                    distance: "2.5 كم",
+                    discount: "100%"
+                }
+            ];
+            updateStats();
+            renderFood();
+        }
+
+        function updateStats() {
+            document.getElementById('savedMeals').textContent = foodItems.length * 12;
+            document.getElementById('partnerRest').textContent = new Set(foodItems.map(i => i.restaurant)).size;
+            document.getElementById('savedMoney').textContent = 
+                foodItems.reduce((a, b) => a + b.originalPrice, 0) * 12;
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('ar-DZ').format(amount) + ' د.ج';
+        }
+
+        function renderFood() {
+            document.getElementById('loadingMsg').style.display = 'none';
+            const grid = document.getElementById('foodGrid');
+            
+            if (foodItems.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem;">لا توجد وجبات متاحة حالياً</div>';
+                return;
+            }
+            
+            grid.innerHTML = foodItems.map(item => `
+                <div class="food-card">
+                    <div style="position: relative;">
+                        <img src="${item.image}" alt="${item.name}" class="food-image" 
+                             onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'">
+                        <span class="discount-badge">مجاناً</span>
+                    </div>
+                    <div class="food-content">
+                        <div class="restaurant-name">${item.restaurant}</div>
+                        <h3 class="food-title">${item.name}</h3>
+                        <div class="food-meta">
+                            <span>⏰ ${item.time}</span>
+                            <span>📍 ${item.distance}</span>
+                        </div>
+                        <div class="price-container">
+                            <span class="original-price">${formatCurrency(item.originalPrice)}</span>
+                            <span class="current-price">0 د.ج</span>
+                        </div>
+                        <button class="watch-ads-btn" onclick="openAdModal('${item.name}')">
+                            📺 شاهد إعلاناً للحصول عليها
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Admin Functions
+        function toggleAdmin() {
+            const panel = document.getElementById('adminPanel');
+            const overlay = document.querySelector('.overlay');
+            const isOpen = panel.style.display === 'block';
+            
+            panel.style.display = isOpen ? 'none' : 'block';
+            overlay.style.display = isOpen ? 'none' : 'block';
+        }
+
+        function addRestaurant() {
+            const name = document.getElementById('restName').value;
+            const food = document.getElementById('foodName').value;
+            const price = document.getElementById('foodPrice').value;
+            const image = document.getElementById('foodImage').value || 'https://via.placeholder.com/400x300';
+            const time = document.getElementById('foodTime').value;
+            
+            if (!name || !food || !price) {
+                alert('⚠️ يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            const newItem = {
+                id: foodItems.length + 1,
+                restaurant: name,
+                name: food,
+                image: image,
+                originalPrice: parseInt(price),
+                currentPrice: 0,
+                time: time,
+                distance: "1.0 كم",
+                discount: "100%"
+            };
+            
+            foodItems.push(newItem);
+            renderFood();
+            updateStats();
+            
+            // Clear inputs
+            document.getElementById('restName').value = '';
+            document.getElementById('foodName').value = '';
+            document.getElementById('foodPrice').value = '';
+            document.getElementById('foodImage').value = '';
+            
+            alert('✅ تم إضافة الوجبة بنجاح!\n\nملاحظة: هذه الإضافة مؤقتة فقط في المتصفح. لحفظها بشكل دائم، أضفها إلى Google Sheets.');
+        }
+
+        function addAd() {
+            const text = document.getElementById('adText').value;
+            if (text) {
+                adsList.push(text);
+                alert('✅ تم إضافة الإعلان');
+                document.getElementById('adText').value = '';
+            }
+        }
+
+        // Ad Modal
+        let adTimer;
+        
+        function openAdModal(foodName) {
+            const modal = document.getElementById('adModal');
+            const timerEl = document.getElementById('timer');
+            const progressEl = document.getElementById('progressFill');
+            const claimBtn = document.getElementById('claimBtn');
+            const adTitle = document.getElementById('adTitle');
+            const codeNum = document.getElementById('codeNum');
+            
+            // Random ad
+            adTitle.textContent = adsList[Math.floor(Math.random() * adsList.length)];
+            codeNum.textContent = Math.floor(1000 + Math.random() * 9000);
+            
+            modal.style.display = 'flex';
+            claimBtn.classList.remove('show');
+            
+            let timeLeft = 30;
+            timerEl.textContent = timeLeft;
+            
+            adTimer = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                progressEl.style.width = ((30 - timeLeft) / 30 * 100) + '%';
+                
+                if (timeLeft <= 0) {
+                    clearInterval(adTimer);
+                    claimBtn.classList.add('show');
+                }
+            }, 1000);
+        }
+
+        function claimFood() {
+            document.getElementById('adModal').style.display = 'none';
+            document.getElementById('successMsg').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('successMsg').classList.remove('show');
+            }, 5000);
+        }
+
+        // Close modal on outside click
+        document.getElementById('adModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                clearInterval(adTimer);
+                this.style.display = 'none';
+            }
+        });
+
+        // Share Functions
+        function copyLink() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('✅ تم نسخ الرابط!');
+            });
+        }
+
+        function shareWhatsApp() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent('تطبيق رائع لإنقاذ الطعام في الجزائر! 🇩🇿');
+            window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
+        }
+
+        function shareFacebook() {
+            const url = encodeURIComponent(window.location.href);
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+        }
+
+        function scrollToFood() {
+            document.getElementById('foodSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Try to load from Sheets, fallback to default
+            if (API_KEY.includes('XXXX')) {
+                console.log('Please configure Google Sheets API');
+                loadDefaultData();
+            } else {
+                loadFromSheets();
+            }
+        });
+    </script>
+
+</body>
+</html>
